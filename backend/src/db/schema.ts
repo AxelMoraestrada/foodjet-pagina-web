@@ -9,8 +9,17 @@ export const products = pgTable("products", {
   category: text().notNull(),
 });
 
+export const users = pgTable("users", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: text().notNull(),
+  email: text().notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: text().$type<"user" | "admin">().default("user").notNull(),
+});
+
 export const orders = pgTable("orders", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer("user_id").references(() => users.id),
   customer: text().notNull(),
   phone: text().notNull(),
   address: text().notNull(),

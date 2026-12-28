@@ -13,9 +13,9 @@ const fields = [
   { name: "reference", label: "Referencia (opcional)", required: false },
 ];
 
-type Props = { cart: Record<number, number>; onBack: () => void; onDone: (message: string) => void };
+type Props = { token: string; onExpired: () => void; cart: Record<number, number>; onBack: () => void; onDone: (message: string) => void };
 
-export function Checkout({ cart, onBack, onDone }: Props) {
+export function Checkout({ token, onExpired, cart, onBack, onDone }: Props) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,9 +28,10 @@ export function Checkout({ cart, onBack, onDone }: Props) {
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ ...data, items }),
       });
+      if (response.status === 401) return onExpired();
       const result = await response.json();
       if (!response.ok) throw new Error(result.message);
       onDone(`Tu pedido #${result.id} por S/ ${result.total.toFixed(2)} quedó registrado.`);

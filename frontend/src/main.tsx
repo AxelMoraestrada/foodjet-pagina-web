@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Auth, type Session } from "./Auth";
 import { Checkout } from "./Checkout";
 import "./styles.css";
 
@@ -21,6 +22,16 @@ function App() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"cart" | "checkout">("cart");
   const [done, setDone] = useState("");
+  const [session, setSession] = useState<Session | null>(() => {
+    try { return JSON.parse(sessionStorage.getItem("session") ?? "null"); } catch { return null; }
+  });
+  const [auth, setAuth] = useState(false);
+  const saveSession = (value: Session | null) => {
+    if (value) sessionStorage.setItem("session", JSON.stringify(value));
+    else sessionStorage.removeItem("session");
+    setSession(value);
+    setAuth(false);
+  };
 
   useEffect(() => {
     fetch("/api/products")
@@ -58,6 +69,11 @@ function App() {
       <header>
         <img src="/logo.png" alt="FoodJet" />
         <input type="search" placeholder="¿Qué quieres comer?" aria-label="Buscar un plato" value={search} onChange={(e) => setSearch(e.target.value)} />
+        {session ? (
+          <button onClick={() => saveSession(null)}>Salir ({session.user.name}{session.user.role === "admin" && ", admin"})</button>
+        ) : (
+          <button onClick={() => setAuth(true)}>Ingresar</button>
+        )}
         <button className="cart-button" onClick={() => { setOpen(true); setStep("cart"); setDone(""); }}>Carrito ({count})</button>
       </header>
       <main>
@@ -113,13 +129,14 @@ function App() {
                   <dt>Total</dt><dd>{soles(total + 5)}</dd>
                 </dl>
                 {step === "cart"
-                  ? <button className="primary" onClick={() => setStep("checkout")}>Continuar compra</button>
-                  : <Checkout cart={cart} onBack={() => setStep("cart")} onDone={(message) => { setDone(message); setCart({}); }} />}
+                  ? <button className="primary" onClick={() => (session ? setStep("checkout") : setAuth(true))}>Continuar compra</button>
+                  : <Checkout token={session?.token ?? ""} onExpired={() => { saveSession(null); setStep("cart"); setAuth(true); }} cart={cart} onBack={() => setStep("cart")} onDone={(message) => { setDone(message); setCart({}); }} />}
               </>
             )}
           </aside>
         </div>
       )}
+      {auth && <Auth onLogin={saveSession} onClose={() => setAuth(false)} />}
     </>
   );
 }

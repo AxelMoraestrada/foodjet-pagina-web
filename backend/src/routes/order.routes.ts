@@ -2,12 +2,13 @@ import { inArray } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db";
 import { orders, products } from "../db/schema";
+import { requireAuth } from "../middlewares/auth";
 
 export const orderRoutes = Router();
 const payments = ["efectivo", "yape", "plin", "tarjeta"];
 const text = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 200) : "");
 
-orderRoutes.post("/", async (req, res) => {
+orderRoutes.post("/", requireAuth, async (req, res) => {
   const body = req.body ?? {};
   const customer = text(body.customer);
   const phone = text(body.phone);
@@ -35,7 +36,7 @@ orderRoutes.post("/", async (req, res) => {
 
   const [order] = await db
     .insert(orders)
-    .values({ customer, phone, address, reference: text(body.reference), payment: body.payment, items, total })
+    .values({ userId: res.locals.user.id, customer, phone, address, reference: text(body.reference), payment: body.payment, items, total })
     .returning({ id: orders.id, total: orders.total });
   res.status(201).json(order);
 });

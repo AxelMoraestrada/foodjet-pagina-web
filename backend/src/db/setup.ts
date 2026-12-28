@@ -1,13 +1,22 @@
+import { hash } from "bcryptjs";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { products as seedProducts } from "../data/products";
 import { db } from "./index";
-import { products } from "./schema";
+import { products, users } from "./schema";
 
 async function setup() {
   await migrate(db, { migrationsFolder: "drizzle" });
   // Solo inserta los productos que aún no existen (se identifican por nombre)
   const rows = seedProducts.map(({ id, ...product }) => product);
   await db.insert(products).values(rows).onConflictDoNothing();
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (ADMIN_EMAIL && ADMIN_PASSWORD) {
+    // Crea el administrador una sola vez, con los datos del archivo .env
+    await db
+      .insert(users)
+      .values({ name: "Administrador", email: ADMIN_EMAIL.toLowerCase(), passwordHash: await hash(ADMIN_PASSWORD, 12), role: "admin" })
+      .onConflictDoNothing();
+  }
   console.log("Base de datos lista");
 }
 
