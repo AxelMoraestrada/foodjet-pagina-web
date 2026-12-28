@@ -8,6 +8,13 @@
       "when": 1798443399890,
       "tag": "0000_crear_productos",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798444429044,
+      "tag": "0001_crear_pedidos",
+      "breakpoints": true
     }
   ]
 }
