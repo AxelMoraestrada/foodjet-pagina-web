@@ -7,3 +7,24 @@ services:
     build: ./backend
     ports:
       - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://foodjet:${POSTGRES_PASSWORD:-foodjet_dev}@db:5432/foodjet
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: foodjet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-foodjet_dev}
+      POSTGRES_DB: foodjet
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foodjet -d foodjet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
