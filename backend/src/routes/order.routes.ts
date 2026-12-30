@@ -1,4 +1,4 @@
-import { inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db";
 import { orders, products } from "../db/schema";
@@ -39,4 +39,9 @@ orderRoutes.post("/", requireAuth, async (req, res) => {
     .values({ userId: res.locals.user.id, customer, phone, address, reference: text(body.reference), payment: body.payment, items, total })
     .returning({ id: orders.id, total: orders.total });
   res.status(201).json(order);
+});
+
+// Cada usuario ve únicamente sus propios pedidos
+orderRoutes.get("/mine", requireAuth, async (_req, res) => {
+  res.json(await db.select().from(orders).where(eq(orders.userId, res.locals.user.id)).orderBy(desc(orders.id)).limit(30));
 });

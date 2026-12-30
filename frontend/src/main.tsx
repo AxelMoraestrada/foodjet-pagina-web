@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Admin } from "./Admin";
+import { MyOrders } from "./MyOrders";
 import { Auth, type Session } from "./Auth";
 import { Checkout } from "./Checkout";
 import "./styles.css";
@@ -28,6 +29,7 @@ function App() {
   });
   const [auth, setAuth] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [history, setHistory] = useState(false);
   const saveSession = (value: Session | null) => {
     if (value) sessionStorage.setItem("session", JSON.stringify(value));
     else sessionStorage.removeItem("session");
@@ -74,6 +76,7 @@ function App() {
         {session?.user.role === "admin" && (
           <button onClick={() => { if (panel) location.reload(); else setPanel(true); }}>{panel ? "Ver tienda" : "Panel"}</button>
         )}
+        {session && <button onClick={() => setHistory(true)}>Mis pedidos</button>}
         {session ? (
           <button onClick={() => saveSession(null)}>Salir ({session.user.name}{session.user.role === "admin" && ", admin"})</button>
         ) : (
@@ -141,6 +144,7 @@ function App() {
           </aside>
         </div>
       )}
+      {history && session && <MyOrders token={session.token} onClose={() => setHistory(false)} />}
       {auth && <Auth onLogin={saveSession} onClose={() => setAuth(false)} />}
     </>
   );

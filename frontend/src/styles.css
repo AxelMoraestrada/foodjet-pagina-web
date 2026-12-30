@@ -42,3 +42,9 @@ label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 600; }
 .card { background: var(--paper); border-radius: 12px; padding: 1rem; margin-bottom: .75rem; display: grid; gap: .4rem; }
 .card.line { display: flex; }
 select { font: inherit; padding: .5rem; border-radius: 10px; border: 1px solid var(--line); }
+.track { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: .75rem; text-align: center; }
+.track li { border-top: 5px solid var(--line); padding-top: .3rem; }
+.track li.on { border-color: var(--action); font-weight: 600; }
+aside .card { border: 1px solid var(--line); }
+header { flex-wrap: wrap; }
+header input { flex: 1 1 200px; width: auto; }
