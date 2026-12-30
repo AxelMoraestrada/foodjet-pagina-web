@@ -8,7 +8,8 @@ async function setup() {
   await migrate(db, { migrationsFolder: "drizzle" });
   // Solo inserta los productos que aún no existen (se identifican por nombre)
   const rows = seedProducts.map(({ id, ...product }) => product);
-  await db.insert(products).values(rows).onConflictDoNothing();
+  // Solo en una base vacía, para no revivir productos borrados desde el panel
+  if ((await db.$count(products)) === 0) await db.insert(products).values(rows);
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
   if (ADMIN_EMAIL && ADMIN_PASSWORD) {
     // Crea el administrador una sola vez, con los datos del archivo .env
