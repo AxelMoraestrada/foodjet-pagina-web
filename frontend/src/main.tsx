@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Admin } from "./Admin";
 import { Auth, type Session } from "./Auth";
 import { Checkout } from "./Checkout";
 import "./styles.css";
@@ -26,6 +27,7 @@ function App() {
     try { return JSON.parse(sessionStorage.getItem("session") ?? "null"); } catch { return null; }
   });
   const [auth, setAuth] = useState(false);
+  const [panel, setPanel] = useState(false);
   const saveSession = (value: Session | null) => {
     if (value) sessionStorage.setItem("session", JSON.stringify(value));
     else sessionStorage.removeItem("session");
@@ -69,6 +71,9 @@ function App() {
       <header>
         <img src="/logo.png" alt="FoodJet" />
         <input type="search" placeholder="¿Qué quieres comer?" aria-label="Buscar un plato" value={search} onChange={(e) => setSearch(e.target.value)} />
+        {session?.user.role === "admin" && (
+          <button onClick={() => { if (panel) location.reload(); else setPanel(true); }}>{panel ? "Ver tienda" : "Panel"}</button>
+        )}
         {session ? (
           <button onClick={() => saveSession(null)}>Salir ({session.user.name}{session.user.role === "admin" && ", admin"})</button>
         ) : (
@@ -76,7 +81,7 @@ function App() {
         )}
         <button className="cart-button" onClick={() => { setOpen(true); setStep("cart"); setDone(""); }}>Carrito ({count})</button>
       </header>
-      <main>
+      {panel && session?.user.role === "admin" ? <Admin token={session.token} /> : <main>
         <section className="promo">
           <h1>Tu antojo, volando a tu puerta</h1>
           <p>Delivery a S/ 5.00 en Lima</p>
@@ -103,7 +108,7 @@ function App() {
             </li>
           ))}
         </ul>
-      </main>
+      </main>}
       {!!count && !open && (
         <button className="floating" onClick={() => { setOpen(true); setStep("cart"); setDone(""); }}>
           <span>Ver carrito ({count})</span><span>{soles(total)}</span>

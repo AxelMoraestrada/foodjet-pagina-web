@@ -39,3 +39,6 @@ legend { font-weight: 800; margin-bottom: .5rem; }
 label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 600; }
 .option { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: 10px; padding: .7rem; }
 .option input { width: auto; accent-color: var(--action); }
+.card { background: var(--paper); border-radius: 12px; padding: 1rem; margin-bottom: .75rem; display: grid; gap: .4rem; }
+.card.line { display: flex; }
+select { font: inherit; padding: .5rem; border-radius: 10px; border: 1px solid var(--line); }
