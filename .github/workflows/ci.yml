@@ -1,0 +1,16 @@
+name: CI
+on:
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: clave_solo_para_pruebas_de_ci_1234567890
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose up -d --build
+      - run: curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8080/api/products
+      - if: failure()
+        run: docker compose logs
