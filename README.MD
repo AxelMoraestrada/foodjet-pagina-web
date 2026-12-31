@@ -21,8 +21,6 @@ FoodJet integra el recorrido completo del cliente (desde el acceso hasta el segu
 
 <!-- Arrastra o reemplaza aquí la imagen del Flujo Operativo de FoodJet -->
 
-## Flujo operativo
-
 ![Flujo Operativo de FoodJet](./docs/flujo.webp)
 
 ## Funciones
