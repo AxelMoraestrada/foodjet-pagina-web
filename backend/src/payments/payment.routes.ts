@@ -1,6 +1,6 @@
 import express, { Response, Router } from "express";
 import { requireAuth } from "../middlewares/auth";
-import { handleWebhook, PaymentError, startCheckout } from "./payment.service";
+import { handleWebhook, PaymentError, startCheckout, syncOrder } from "./payment.service";
 
 const fail = (res: Response, error: unknown) => {
   if (!(error instanceof PaymentError)) throw error;
@@ -21,11 +21,22 @@ paymentRoutes.post("/checkout", requireAuth, async (req, res) => {
   }
 });
 
+paymentRoutes.post("/sync/:orderId", requireAuth, async (req, res) => {
+  const orderId = Number(req.params.orderId);
+  if (!Number.isInteger(orderId) || orderId < 1 || orderId > 1e9) return void res.status(400).json({ message: "Pedido no válido" });
+  try {
+    await syncOrder(res.locals.user.id, orderId);
+    res.json({ ok: true });
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
 // El cuerpo llega sin convertir: las firmas se verifican sobre los bytes originales
 export const webhookRoutes = Router();
 webhookRoutes.post("/:provider", express.raw({ type: "*/*" }), async (req, res) => {
   try {
-    res.json({ result: await handleWebhook(String(req.params.provider), req.body, req.headers) });
+    res.json({ result: await handleWebhook(String(req.params.provider), req.body, req.headers, req.query) });
   } catch (error) {
     fail(res, error);
   }

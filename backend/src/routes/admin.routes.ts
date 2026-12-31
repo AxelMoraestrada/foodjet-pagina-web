@@ -25,7 +25,7 @@ function readProduct(body: any) {
 
 adminRoutes.get("/stats", async (_req, res) => {
   const all = await db.select().from(orders);
-  const valid = all.filter((o) => o.status !== "cancelado");
+  const valid = all.filter((o) => o.status !== "cancelado" && (o.payment !== "mercadopago" || o.paymentStatus === "aprobado"));
   const sales = valid.reduce((s, o) => s + o.total, 0);
   // Fechas en hora de Lima (UTC-5)
   const day = (d: Date) => new Date(d.getTime() - 5 * 3600_000).toISOString().slice(0, 10);
@@ -56,6 +56,10 @@ adminRoutes.get("/orders", async (_req, res) => {
 adminRoutes.patch("/orders/:id", async (req, res) => {
   const status = req.body?.status;
   if (!statuses.includes(status)) return void res.status(400).json({ message: "Estado no válido" });
+  const [current] = await db.select().from(orders).where(eq(orders.id, validId(req.params.id)));
+  if (current?.payment === "mercadopago" && current.paymentStatus !== "aprobado" && !["recibido", "cancelado"].includes(status)) {
+    return void res.status(409).json({ message: "Este pedido aún no está pagado" });
+  }
   const [order] = await db.update(orders).set({ status }).where(eq(orders.id, validId(req.params.id))).returning();
   if (!order) return void res.status(404).json({ message: "Pedido no encontrado" });
   res.json(order);

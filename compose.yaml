@@ -13,6 +13,9 @@ services:
       DATABASE_URL: postgresql://foodjet:${POSTGRES_PASSWORD:-foodjet_dev}@db:5432/foodjet
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el archivo .env}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
+      APP_URL: ${APP_URL:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
