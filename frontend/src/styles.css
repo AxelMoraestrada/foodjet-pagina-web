@@ -48,3 +48,27 @@ select { font: inherit; padding: .5rem; border-radius: 10px; border: 1px solid v
 aside .card { border: 1px solid var(--line); }
 header { flex-wrap: wrap; }
 header input { flex: 1 1 200px; width: auto; }
+main.admin { max-width: none; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.5rem; padding: 0 1.5rem 0 0; }
+.side { flex-direction: column; background: var(--ink); color: #fff; padding: 1rem; min-height: 100vh; }
+.side button, .side button[aria-pressed="true"] { border: 0; background: none; color: #fff; text-align: left; }
+.side button[aria-pressed="true"] { background: var(--action); }
+.side strong { padding: .5rem; }
+.banner { background: linear-gradient(110deg, var(--action), var(--orange)); color: #fff; border-radius: 14px; padding: 1.25rem; font-size: 1.3rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .75rem; margin: .75rem 0; }
+.tile { color: #fff; border-radius: 14px; padding: 1.1rem; }
+.tile strong { display: block; font-size: 1.7rem; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: .75rem; }
+.charts svg { width: 100%; }
+.bar { height: 10px; border-radius: 9px; background: var(--action); }
+header { justify-content: flex-end; }
+header img { margin-right: auto; }
+@media (max-width: 700px) { main.admin { grid-template-columns: 1fr; padding: 0 1rem; } .side { flex-direction: row; min-height: 0; } }
+/* Barra superior del panel, alineada con el menú lateral */
+body:has(main.admin) header { padding: .5rem 1.5rem .5rem 1rem; background: #222120; border-bottom: 1px solid #3a3837; }
+body:has(main.admin) header img { width: 44px; }
+body:has(main.admin) header button { background: transparent; color: #fff; border-color: #55514f; }.legal { justify-content: center; flex-wrap: wrap; padding: 1.5rem 1rem 6rem; }
+.legal button { border: 0; background: none; text-decoration: underline; }
+.legal-view { z-index: 6; }
+.notice { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: center; padding: .9rem; background: var(--ink); color: #fff; }
+.google { display: grid; gap: .7rem; justify-items: center; margin-bottom: 1rem; }
+.google { margin-top: 1rem; }

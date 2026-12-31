@@ -29,6 +29,20 @@
       "when": 1798673486645,
       "tag": "0003_estado_pedidos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798677435937,
+      "tag": "0004_aceptacion_terminos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798692338861,
+      "tag": "0005_pagos",
+      "breakpoints": true
     }
   ]
 }

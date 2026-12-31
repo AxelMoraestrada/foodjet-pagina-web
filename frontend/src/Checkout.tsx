@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 
 const payments = [
+  ["mercadopago", "Pagar en línea con Mercado Pago"],
+  ["stripe", "Pagar con tarjeta (Stripe)"],
   ["efectivo", "Efectivo al recibir"],
   ["yape", "Yape al recibir"],
   ["plin", "Plin al recibir"],
@@ -12,6 +14,17 @@ const fields = [
   { name: "address", label: "Dirección de entrega", autoComplete: "street-address" },
   { name: "reference", label: "Referencia (opcional)", required: false },
 ];
+
+export const online = ["mercadopago", "stripe"];
+
+export async function payOnline(token: string, orderId: number, provider: string): Promise<string | null> {
+  const response = await fetch("/api/payments/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, "Idempotency-Key": `${provider}-${orderId}-${Date.now()}` },
+    body: JSON.stringify({ orderId, provider }),
+  });
+  return response.ok ? (await response.json()).url : null;
+}
 
 type Props = { token: string; onExpired: () => void; cart: Record<number, number>; onBack: () => void; onDone: (message: string) => void };
 
@@ -34,6 +47,13 @@ export function Checkout({ token, onExpired, cart, onBack, onDone }: Props) {
       if (response.status === 401) return onExpired();
       const result = await response.json();
       if (!response.ok) throw new Error(result.message);
+      const provider = String(data.payment);
+      if (online.includes(provider)) {
+        const url = await payOnline(token, result.id, provider);
+        onDone(url ? "Te llevamos a la página de pago…" : `Tu pedido #${result.id} quedó registrado. Págalo desde Mis pedidos.`);
+        if (url) location.href = url;
+        return;
+      }
       onDone(`Tu pedido #${result.id} por S/ ${result.total.toFixed(2)} quedó registrado.`);
     } catch {
       setError("No se pudo enviar el pedido. Revisa tus datos e inténtalo de nuevo.");
@@ -55,6 +75,7 @@ export function Checkout({ token, onExpired, cart, onBack, onDone }: Props) {
         ))}
       </fieldset>
       {error && <p role="alert">{error}</p>}
+      <small>Usaremos tu nombre, celular y dirección solo para gestionar y entregar este pedido. Al confirmar, aceptas los Términos y Condiciones.</small>
       <button className="primary" disabled={sending}>{sending ? "Enviando…" : "Confirmar pedido"}</button>
       <button type="button" onClick={onBack}>Volver al carrito</button>
     </form>
