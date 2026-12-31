@@ -25,6 +25,7 @@ export const docs = {
     sections: [
       ["Responsable", `${owner}, RUC ${ruc}, ${address}. Contacto: ${email}. Aplicamos la Ley N.° 29733 y su Reglamento (D.S. 016-2024-JUS).`],
       ["Datos que tratamos", "Nombre, correo, contraseña (guardada cifrada con hash), celular, dirección, referencia e historial de pedidos."],
+      ["Inicio con Google", "Si entras con Google, recibimos tu nombre, correo e identificador de cuenta. No recibimos tu contraseña de Google."],
       ["Finalidad", "Gestionar tu cuenta, preparar y entregar pedidos, y atender consultas. No usamos tus datos para publicidad."],
       ["Obligatoriedad", "Los datos marcados como obligatorios son necesarios: sin ellos no podemos crear la cuenta ni entregar el pedido."],
       ["Conservación", "Mientras tu cuenta esté activa y, después, el tiempo que exijan las obligaciones legales."],
@@ -35,8 +36,9 @@ export const docs = {
   cookies: {
     title: "Política de Cookies",
     sections: [
-      ["Qué usamos", "FoodJet no instala cookies propias ni de publicidad o analítica."],
+      ["Qué usamos", "FoodJet no instala cookies propias de publicidad ni de analítica."],
       ["Almacenamiento del navegador", "Guardamos tu carrito (localStorage), tu sesión mientras la pestaña esté abierta (sessionStorage) y que cerraste este aviso (localStorage). Son necesarios para que la web funcione."],
+      ["Terceros", "El botón de Google carga un servicio de Google que puede usar sus propias cookies, según la política de privacidad de Google."],
       ["Cómo borrarlo", "Desde la configuración de tu navegador, borrando los datos de este sitio."],
       ["Cambios", "Si agregamos analítica, publicidad o inicio de sesión de terceros, actualizaremos esta política y pediremos tu permiso cuando corresponda."],
     ],
