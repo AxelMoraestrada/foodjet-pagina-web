@@ -9,6 +9,10 @@ const payments = ["efectivo", "yape", "plin", "tarjeta"];
 const text = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 200) : "");
 
 orderRoutes.post("/", requireAuth, async (req, res) => {
+  if (res.locals.user.role === "admin") {
+    res.status(403).json({ message: "El administrador no puede hacer pedidos" });
+    return;
+  }
   const body = req.body ?? {};
   const customer = text(body.customer);
   const phone = text(body.phone);
