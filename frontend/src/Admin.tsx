@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 type Product = { id: number; name: string; description: string; price: number; image: string; category: string };
 type Customer = { id: number; name: string; email: string; orders: number; spent: number };
-type Order = { id: number; customer: string; phone: string; address: string; payment: string; status: string; total: number; items: { name: string; quantity: number }[] };
+type Order = { id: number; customer: string; phone: string; address: string; payment: string; paymentStatus: string; status: string; total: number; items: { name: string; quantity: number }[] };
 
 const statuses = ["recibido", "preparando", "en camino", "entregado", "cancelado"];
 const sections = [["summary", "Resumen"], ["orders", "Pedidos"], ["products", "Productos"], ["customers", "Clientes"], ["reports", "Reportes"]] as const;
@@ -76,7 +76,7 @@ export function Admin({ token }: { token: string }) {
         <article className="card" key={o.id}>
           <strong>#{o.id} · {o.customer} · S/ {o.total.toFixed(2)}</strong>
           <span>{o.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}</span>
-          <span>{o.address} · {o.phone} · {o.payment}</span>
+          <span>{o.address} · {o.phone} · {o.payment}{o.payment === "mercadopago" && ` (pago ${o.paymentStatus})`}</span>
           <label>Estado
             <select value={o.status} onChange={(e) => run(() => api(`admin/orders/${o.id}`, "PATCH", { status: e.target.value }))}>
               {statuses.map((s) => <option key={s}>{s}</option>)}

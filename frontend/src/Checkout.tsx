@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 const payments = [
+  ["mercadopago", "Pagar en línea con Mercado Pago"],
   ["efectivo", "Efectivo al recibir"],
   ["yape", "Yape al recibir"],
   ["plin", "Plin al recibir"],
@@ -12,6 +13,15 @@ const fields = [
   { name: "address", label: "Dirección de entrega", autoComplete: "street-address" },
   { name: "reference", label: "Referencia (opcional)", required: false },
 ];
+
+export async function payOnline(token: string, orderId: number): Promise<string | null> {
+  const response = await fetch("/api/payments/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, "Idempotency-Key": `pedido-${orderId}` },
+    body: JSON.stringify({ orderId, provider: "mercadopago" }),
+  });
+  return response.ok ? (await response.json()).url : null;
+}
 
 type Props = { token: string; onExpired: () => void; cart: Record<number, number>; onBack: () => void; onDone: (message: string) => void };
 
@@ -34,6 +44,12 @@ export function Checkout({ token, onExpired, cart, onBack, onDone }: Props) {
       if (response.status === 401) return onExpired();
       const result = await response.json();
       if (!response.ok) throw new Error(result.message);
+      if (data.payment === "mercadopago") {
+        const url = await payOnline(token, result.id);
+        onDone(url ? "Te llevamos a Mercado Pago…" : `Tu pedido #${result.id} quedó registrado. Págalo desde Mis pedidos.`);
+        if (url) location.href = url;
+        return;
+      }
       onDone(`Tu pedido #${result.id} por S/ ${result.total.toFixed(2)} quedó registrado.`);
     } catch {
       setError("No se pudo enviar el pedido. Revisa tus datos e inténtalo de nuevo.");
