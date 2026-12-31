@@ -70,3 +70,5 @@ body:has(main.admin) header button { background: transparent; color: #fff; borde
 .legal button { border: 0; background: none; text-decoration: underline; }
 .legal-view { z-index: 6; }
 .notice { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: center; padding: .9rem; background: var(--ink); color: #fff; }
+.google { display: grid; gap: .7rem; justify-items: center; margin-bottom: 1rem; }
+.google { margin-top: 1rem; }

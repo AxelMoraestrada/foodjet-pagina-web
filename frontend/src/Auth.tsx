@@ -1,3 +1,4 @@
+import { GoogleButton } from "./GoogleButton";
 import { useState, type FormEvent } from "react";
 
 export type Session = { token: string; user: { id: number; name: string; role: "user" | "admin" } };
@@ -28,6 +29,7 @@ export function Auth({ onLogin, onClose }: { onLogin: (s: Session) => void; onCl
       <aside aria-label="Cuenta">
         <button className="close" onClick={onClose}>Cerrar</button>
         <h2>{register ? "Crear cuenta" : "Iniciar sesión"}</h2>
+
         <form onSubmit={submit}>
           {register && <label>Nombre<input name="name" autoComplete="name" required /></label>}
           <label>Correo<input name="email" type="email" autoComplete="email" required /></label>
@@ -45,6 +47,8 @@ export function Auth({ onLogin, onClose }: { onLogin: (s: Session) => void; onCl
             {register ? "Ya tengo cuenta" : "Crear una cuenta"}
           </button>
         </form>
+
+        <GoogleButton onLogin={onLogin} />
       </aside>
     </div>
   );
