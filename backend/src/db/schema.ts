@@ -14,6 +14,7 @@ export const users = pgTable("users", {
   name: text().notNull(),
   email: text().notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  termsAcceptedAt: timestamp("terms_accepted_at"),
   role: text().$type<"user" | "admin">().default("user").notNull(),
 });
 
