@@ -5,10 +5,7 @@ Aplicación web *full stack* de delivery: tienda, carrito, pedidos con seguimien
 ---
 
 <!-- Arrastra o reemplaza aquí la imagen de Arquitectura General del Sistema de FoodJet -->
-## Arquitectura del sistema
-
 ![Arquitectura General del Sistema - FoodJet](./docs/arquitectura.webp)
-
 ## Flujo operativo
 
 FoodJet integra el recorrido completo del cliente (desde el acceso hasta el seguimiento del pedido) y la gestión administrativa del negocio:
