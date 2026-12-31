@@ -27,8 +27,12 @@ authRoutes.post("/register", async (req, res) => {
     res.status(400).json({ message: "Escribe tu nombre, un correo válido y una contraseña de 8 caracteres o más" });
     return;
   }
+  if (req.body?.accept !== "on") {
+    res.status(400).json({ message: "Debes aceptar los Términos y la Política de Privacidad" });
+    return;
+  }
   // El rol nunca se toma del navegador: todo registro es "user"
-  const [user] = await db.insert(users).values({ name, email, passwordHash: await hash(password, 12) }).onConflictDoNothing().returning();
+  const [user] = await db.insert(users).values({ name, email, passwordHash: await hash(password, 12), termsAcceptedAt: new Date() }).onConflictDoNothing().returning();
   if (!user) {
     res.status(409).json({ message: "Ese correo ya tiene una cuenta" });
     return;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Admin } from "./Admin";
 import { MyOrders } from "./MyOrders";
+import { LegalFooter } from "./Legal";
 import { Auth, type Session } from "./Auth";
 import { Checkout } from "./Checkout";
 import "./styles.css";
@@ -142,6 +143,7 @@ function App() {
         </div>
       )}
       {history && session && !isAdmin && <MyOrders token={session.token} onClose={() => setHistory(false)} />}
+      <LegalFooter />
       {auth && <Auth onLogin={saveSession} onClose={() => setAuth(false)} />}
     </>
   );

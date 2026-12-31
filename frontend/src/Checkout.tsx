@@ -55,6 +55,7 @@ export function Checkout({ token, onExpired, cart, onBack, onDone }: Props) {
         ))}
       </fieldset>
       {error && <p role="alert">{error}</p>}
+      <small>Usaremos tu nombre, celular y dirección solo para gestionar y entregar este pedido. Al confirmar, aceptas los Términos y Condiciones.</small>
       <button className="primary" disabled={sending}>{sending ? "Enviando…" : "Confirmar pedido"}</button>
       <button type="button" onClick={onBack}>Volver al carrito</button>
     </form>
