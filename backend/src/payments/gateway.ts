@@ -6,7 +6,7 @@ export type PaymentStatus = "pendiente" | "aprobado" | "rechazado" | "expirado" 
 export interface PaymentGateway {
   createCheckout(input: { orderId: number; amountCents: number; currency: string; idempotencyKey: string }): Promise<{ externalId: string; url: string }>;
   // Debe lanzar un error si la firma no es válida
-  parseWebhook(rawBody: Buffer, headers: IncomingHttpHeaders, query: Record<string, unknown>): { eventId: string; externalId: string };
+  parseWebhook(rawBody: Buffer, headers: IncomingHttpHeaders, query: Record<string, unknown>): { eventId: string; externalId: string } | null;
   // La verdad sobre el pago se consulta a la pasarela, no al aviso
   getPayment(externalId: string): Promise<{ status: PaymentStatus; amountCents: number; currency: string }>;
 }

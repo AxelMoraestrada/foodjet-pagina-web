@@ -5,6 +5,7 @@ import { orders, products, users } from "../db/schema";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
 
 export const adminRoutes = Router();
+const online = ["mercadopago", "stripe"];
 adminRoutes.use(requireAuth, requireAdmin);
 
 const statuses = ["recibido", "preparando", "en camino", "entregado", "cancelado"];
@@ -25,7 +26,7 @@ function readProduct(body: any) {
 
 adminRoutes.get("/stats", async (_req, res) => {
   const all = await db.select().from(orders);
-  const valid = all.filter((o) => o.status !== "cancelado" && (o.payment !== "mercadopago" || o.paymentStatus === "aprobado"));
+  const valid = all.filter((o) => o.status !== "cancelado" && (!online.includes(o.payment) || o.paymentStatus === "aprobado"));
   const sales = valid.reduce((s, o) => s + o.total, 0);
   // Fechas en hora de Lima (UTC-5)
   const day = (d: Date) => new Date(d.getTime() - 5 * 3600_000).toISOString().slice(0, 10);
@@ -57,7 +58,7 @@ adminRoutes.patch("/orders/:id", async (req, res) => {
   const status = req.body?.status;
   if (!statuses.includes(status)) return void res.status(400).json({ message: "Estado no válido" });
   const [current] = await db.select().from(orders).where(eq(orders.id, validId(req.params.id)));
-  if (current?.payment === "mercadopago" && current.paymentStatus !== "aprobado" && !["recibido", "cancelado"].includes(status)) {
+  if (online.includes(current?.payment ?? "") && current?.paymentStatus !== "aprobado" && !["recibido", "cancelado"].includes(status)) {
     return void res.status(409).json({ message: "Este pedido aún no está pagado" });
   }
   const [order] = await db.update(orders).set({ status }).where(eq(orders.id, validId(req.params.id))).returning();
