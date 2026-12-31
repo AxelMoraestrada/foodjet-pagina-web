@@ -28,7 +28,6 @@ function App() {
     try { return JSON.parse(sessionStorage.getItem("session") ?? "null"); } catch { return null; }
   });
   const [auth, setAuth] = useState(false);
-  const [panel, setPanel] = useState(false);
   const [history, setHistory] = useState(false);
   const saveSession = (value: Session | null) => {
     if (value) sessionStorage.setItem("session", JSON.stringify(value));
@@ -45,6 +44,7 @@ function App() {
   }, []);
   useEffect(() => localStorage.setItem("cart", JSON.stringify(cart)), [cart]);
 
+  const isAdmin = session?.user.role === "admin";
   const change = (id: number, delta: number) =>
     setCart((current) => {
       const next = { ...current, [id]: (current[id] ?? 0) + delta };
@@ -72,19 +72,16 @@ function App() {
     <>
       <header>
         <img src="/logo.png" alt="FoodJet" />
-        <input type="search" placeholder="¿Qué quieres comer?" aria-label="Buscar un plato" value={search} onChange={(e) => setSearch(e.target.value)} />
-        {session?.user.role === "admin" && (
-          <button onClick={() => { if (panel) location.reload(); else setPanel(true); }}>{panel ? "Ver tienda" : "Panel"}</button>
-        )}
-        {session && <button onClick={() => setHistory(true)}>Mis pedidos</button>}
+        {!isAdmin && <input type="search" placeholder="¿Qué quieres comer?" aria-label="Buscar un plato" value={search} onChange={(e) => setSearch(e.target.value)} />}
+        {session && !isAdmin && <button onClick={() => setHistory(true)}>Mis pedidos</button>}
         {session ? (
           <button onClick={() => saveSession(null)}>Salir ({session.user.name}{session.user.role === "admin" && ", admin"})</button>
         ) : (
           <button onClick={() => setAuth(true)}>Ingresar</button>
         )}
-        <button className="cart-button" onClick={() => { setOpen(true); setStep("cart"); setDone(""); }}>Carrito ({count})</button>
+        {!isAdmin && <button className="cart-button" onClick={() => { setOpen(true); setStep("cart"); setDone(""); }}>Carrito ({count})</button>}
       </header>
-      {panel && session?.user.role === "admin" ? <Admin token={session.token} /> : <main>
+      {session && isAdmin ? <Admin token={session.token} /> : <main>
         <section className="promo">
           <h1>Tu antojo, volando a tu puerta</h1>
           <p>Delivery a S/ 5.00 en Lima</p>
@@ -112,12 +109,12 @@ function App() {
           ))}
         </ul>
       </main>}
-      {!!count && !open && (
+      {!isAdmin && !!count && !open && (
         <button className="floating" onClick={() => { setOpen(true); setStep("cart"); setDone(""); }}>
           <span>Ver carrito ({count})</span><span>{soles(total)}</span>
         </button>
       )}
-      {open && (
+      {!isAdmin && open && (
         <div className="overlay" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <aside aria-label="Carrito">
             <button className="close" onClick={() => setOpen(false)}>Cerrar</button>
@@ -144,7 +141,7 @@ function App() {
           </aside>
         </div>
       )}
-      {history && session && <MyOrders token={session.token} onClose={() => setHistory(false)} />}
+      {history && session && !isAdmin && <MyOrders token={session.token} onClose={() => setHistory(false)} />}
       {auth && <Auth onLogin={saveSession} onClose={() => setAuth(false)} />}
     </>
   );
