@@ -54,6 +54,7 @@ export async function handleWebhook(provider: string, rawBody: Buffer, headers: 
   } catch {
     throw new PaymentError(400, "Aviso no válido");
   }
+  if (!event) return "ignorado";
   const real = await gateway.getPayment(event.externalId);
 
   // Registro del evento y cambio de estado ocurren juntos, o no ocurre nada

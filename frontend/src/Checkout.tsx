@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 
 const payments = [
   ["mercadopago", "Pagar en línea con Mercado Pago"],
+  ["stripe", "Pagar con tarjeta (Stripe)"],
   ["efectivo", "Efectivo al recibir"],
   ["yape", "Yape al recibir"],
   ["plin", "Plin al recibir"],
@@ -14,11 +15,13 @@ const fields = [
   { name: "reference", label: "Referencia (opcional)", required: false },
 ];
 
-export async function payOnline(token: string, orderId: number): Promise<string | null> {
+export const online = ["mercadopago", "stripe"];
+
+export async function payOnline(token: string, orderId: number, provider: string): Promise<string | null> {
   const response = await fetch("/api/payments/checkout", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, "Idempotency-Key": `pedido-${orderId}` },
-    body: JSON.stringify({ orderId, provider: "mercadopago" }),
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, "Idempotency-Key": `${provider}-${orderId}-${Date.now()}` },
+    body: JSON.stringify({ orderId, provider }),
   });
   return response.ok ? (await response.json()).url : null;
 }
@@ -44,9 +47,10 @@ export function Checkout({ token, onExpired, cart, onBack, onDone }: Props) {
       if (response.status === 401) return onExpired();
       const result = await response.json();
       if (!response.ok) throw new Error(result.message);
-      if (data.payment === "mercadopago") {
-        const url = await payOnline(token, result.id);
-        onDone(url ? "Te llevamos a Mercado Pago…" : `Tu pedido #${result.id} quedó registrado. Págalo desde Mis pedidos.`);
+      const provider = String(data.payment);
+      if (online.includes(provider)) {
+        const url = await payOnline(token, result.id, provider);
+        onDone(url ? "Te llevamos a la página de pago…" : `Tu pedido #${result.id} quedó registrado. Págalo desde Mis pedidos.`);
         if (url) location.href = url;
         return;
       }

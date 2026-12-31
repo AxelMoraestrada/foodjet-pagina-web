@@ -5,7 +5,7 @@ import { orders, products } from "../db/schema";
 import { requireAuth } from "../middlewares/auth";
 
 export const orderRoutes = Router();
-const payments = ["efectivo", "yape", "plin", "tarjeta", "mercadopago"];
+const payments = ["efectivo", "yape", "plin", "tarjeta", "mercadopago", "stripe"];
 const text = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 200) : "");
 
 orderRoutes.post("/", requireAuth, async (req, res) => {

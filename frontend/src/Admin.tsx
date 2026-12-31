@@ -76,7 +76,7 @@ export function Admin({ token }: { token: string }) {
         <article className="card" key={o.id}>
           <strong>#{o.id} · {o.customer} · S/ {o.total.toFixed(2)}</strong>
           <span>{o.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}</span>
-          <span>{o.address} · {o.phone} · {o.payment}{o.payment === "mercadopago" && ` (pago ${o.paymentStatus})`}</span>
+          <span>{o.address} · {o.phone} · {o.payment}{["mercadopago", "stripe"].includes(o.payment) && ` (pago ${o.paymentStatus})`}</span>
           <label>Estado
             <select value={o.status} onChange={(e) => run(() => api(`admin/orders/${o.id}`, "PATCH", { status: e.target.value }))}>
               {statuses.map((s) => <option key={s}>{s}</option>)}
