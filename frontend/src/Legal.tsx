@@ -1,10 +1,10 @@
 import { useState } from "react";
 
 // Completa estos datos antes de operar con clientes reales
-const owner = "[NOMBRE O RAZÓN SOCIAL]";
-const ruc = "[RUC]";
-const address = "[DIRECCIÓN, LIMA, PERÚ]";
-const email = "[CORREO DE CONTACTO]";
+const owner = "[Axel Alfredo Mora Estrada]";
+const ruc = "[No Aplica]";
+const address = "[LIMA, PERÚ]";
+const email = "[moraaxel16ing@gmail.com]";
 
 export const docs = {
   terms: {

@@ -71,6 +71,7 @@ function App() {
 
   return (
     <>
+      <div className="demo">Demo de portafolio: no se realizan cobros ni entregas. Usa datos inventados.</div>
       <header>
         <img src="/logo.png" alt="FoodJet" />
         {!isAdmin && <input type="search" placeholder="¿Qué quieres comer?" aria-label="Buscar un plato" value={search} onChange={(e) => setSearch(e.target.value)} />}

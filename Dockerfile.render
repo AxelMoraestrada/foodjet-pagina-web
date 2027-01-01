@@ -1,0 +1,26 @@
+# Imagen única para la demo: web + API
+FROM node:24-alpine AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend ./
+RUN npm run build
+
+FROM node:24-alpine AS api
+WORKDIR /app
+COPY backend/package*.json ./
+RUN npm ci
+COPY backend/tsconfig.json ./
+COPY backend/src ./src
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PUBLIC_DIR=/app/public
+COPY backend/package*.json ./
+RUN npm ci --omit=dev
+COPY backend/drizzle ./drizzle
+COPY --from=api /app/dist ./dist
+COPY --from=web /web/dist ./public
+USER node
+CMD ["sh", "-c", "node dist/db/setup.js && node dist/server.js"]
