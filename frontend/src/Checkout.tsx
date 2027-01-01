@@ -74,6 +74,7 @@ export function Checkout({ token, onExpired, cart, onBack, onDone }: Props) {
           </label>
         ))}
       </fieldset>
+      <small>Para probar sin dinero real, elige Stripe y usa la tarjeta 4242 4242 4242 4242, una fecha futura y CVC 123. Nunca ingreses una tarjeta real. Mercado Pago necesita una cuenta de prueba.</small>
       {error && <p role="alert">{error}</p>}
       <small>Usaremos tu nombre, celular y dirección solo para gestionar y entregar este pedido. Al confirmar, aceptas los Términos y Condiciones.</small>
       <button className="primary" disabled={sending}>{sending ? "Enviando…" : "Confirmar pedido"}</button>

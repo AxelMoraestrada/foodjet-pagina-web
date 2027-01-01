@@ -6,6 +6,10 @@ import { productRoutes } from "./routes/product.routes";
 import { orderRoutes } from "./routes/order.routes";
 
 export const app = express();
+// En la nube, la IP real llega a través del proxy (lo usa el límite de intentos)
+if (process.env.RENDER) app.set("trust proxy", 1);
+// En la demo pública, la API también entrega la web compilada
+if (process.env.PUBLIC_DIR) app.use(express.static(process.env.PUBLIC_DIR));
 
 app.use("/api/webhooks", webhookRoutes); // antes de express.json()
 app.use(express.json());
