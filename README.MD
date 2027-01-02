@@ -2,10 +2,19 @@
 
 Aplicación web *full stack* de delivery: tienda, carrito, pedidos con seguimiento y panel de administración. Los pagos en línea funcionan en modo de prueba.
 
+**Demo en línea:** [foodjet-demo.onrender.com](https://foodjet-demo.onrender.com)
+
+> Demo de portafolio: no se realizan cobros ni entregas. Usa datos inventados y nunca ingreses una tarjeta real.
+> Está en el plan gratuito de Render, así que la primera carga puede tardar un poco.
+
+## Cómo probar los pagos
+
+- **Stripe:** tarjeta `4242 4242 4242 4242`, cualquier fecha futura y CVC `123`.
+- **Mercado Pago:** necesitas una cuenta de prueba.
+
 ---
 
-<!-- Arrastra o reemplaza aquí la imagen de Arquitectura General del Sistema de FoodJet -->
-![Arquitectura General del Sistema - FoodJet](./docs/arquitectura.webp)
+![Arquitectura General del Sistema - FoodJet](./docs/arquitecturaa.webp)
 ## Flujo operativo
 
 FoodJet integra el recorrido completo del cliente (desde el acceso hasta el seguimiento del pedido) y la gestión administrativa del negocio:
@@ -13,20 +22,19 @@ FoodJet integra el recorrido completo del cliente (desde el acceso hasta el segu
 1. **Acceso:** el usuario inicia sesión con correo electrónico o mediante su cuenta de Google (roles de usuario y administrador).
 2. **Catálogo:** explora el menú servido desde la API REST y PostgreSQL.
 3. **Checkout:** arma el pedido en el carrito y acepta los términos legales.
-4. **Selección de pago:** elige pago al recibir, **Mercado Pago** o **Stripe** (patrón *Strategy*).
+4. **Selección de pago:** elige pago al recibir (efectivo, Yape, Plin o tarjeta con POS), **Mercado Pago** o **Stripe** (patrón *Strategy*).
 5. **Confirmación:** el pedido y el estado del pago se registran en PostgreSQL mediante Drizzle ORM.
 6. **Mis pedidos:** el cliente da seguimiento al estado de su compra (si aún no llegó el *webhook*, consulta el estado directamente a la pasarela).
 7. **Panel de administración:** gestión de productos, pedidos y clientes.
 8. **Dashboard:** visualización del resumen de ventas, métricas y reportes.
 
-<!-- Arrastra o reemplaza aquí la imagen del Flujo Operativo de FoodJet -->
-
-![Flujo Operativo de FoodJet](./docs/flujo.webp)
+![Flujo Operativo de FoodJet](./docs/flujoo.webp)
 
 ## Funciones
 
 - Registro con correo o Google, con roles de usuario y administrador.
-- Pago al recibir, con Mercado Pago o con Stripe.
+- Pago al recibir (efectivo, Yape, Plin o POS), con Mercado Pago o con Stripe.
+- Seguimiento del pedido: recibido, preparando, en camino y entregado (o cancelado).
 - Panel con resumen de ventas, pedidos, productos, clientes y reportes.
 - Términos, Política de Privacidad y de Cookies (borradores).
 
@@ -36,6 +44,7 @@ FoodJet integra el recorrido completo del cliente (desde el acceso hasta el segu
 - **Backend:** Node.js, Express
 - **Base de datos:** PostgreSQL, Drizzle
 - **Infraestructura y CI:** Docker, GitHub Actions
+- **Despliegue de la demo:** Render (una sola imagen con la web y la API)
 
 ## Pagos
 
@@ -64,6 +73,10 @@ docker compose --profile stripe up stripe
 
 Luego copia el valor `whsec_` en tu archivo `.env`.
 
+## Despliegue
+
+La demo usa `render.yaml` y `Dockerfile.render`, que publican la rama `main`. Las variables secretas, como `DATABASE_URL` y las claves de prueba, se configuran en Render y no se suben al repositorio.
+
 ## Pruebas
 
 GitHub Actions comprueba que la aplicación arranca y ejecuta las pruebas de pagos en cada Pull Request.
@@ -85,13 +98,17 @@ GitHub Actions comprueba que la aplicación arranca y ejecuta las pruebas de pag
 │   ├── drizzle/           migraciones
 │   └── tests/             pruebas de pagos
 ├── .github/workflows/     integración continua
-└── compose.yaml
+├── docs/                  imágenes de arquitectura y flujo
+├── compose.yaml           entorno local
+├── Dockerfile.render      imagen única para la demo
+└── render.yaml            configuración de Render
 ```
 
 ## Variables de entorno
 
 | Variable | Uso |
 | :--- | :--- |
+| `DATABASE_URL` | Conexión a PostgreSQL (en Render) |
 | `JWT_SECRET` | Obligatoria, mínimo 32 caracteres |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Crean el administrador |
 | `GOOGLE_CLIENT_ID` | Inicio de sesión con Google |
@@ -113,4 +130,3 @@ GitHub Actions comprueba que la aplicación arranca y ejecuta las pruebas de pag
 ## Seguridad
 
 Contraseñas con **bcrypt**, roles validados en el servidor, precios calculados desde la base de datos y firmas verificadas en los webhooks.
-
